@@ -68,6 +68,55 @@ the sharpest cut in the dataset.
 
 An undercount from a null field reads exactly like a smaller problem.
 
+## 5. An order that gets deobligated is the agency catching itself
+
+**What it changed: 55 orders / $454,954 down to 30 orders / $200,848, and
+$10,429,397 of modification money down to $8,489,632.**
+
+This control did not exist in the first version of this repo. It was added after
+hand-verifying the two named cases the README leads with, **and both of them were
+wrong in the direction of the more alarming story.**
+
+The join only ever looked *forward* from the exclusion date, so it could see an
+order being placed and could not see the order being cancelled afterwards.
+
+Querying FPDS by `PIID` instead of by vendor returns a contract's entire action
+history. Jaynoon Logistics' orders then read like this:
+
+```
+SPE7L026F5242  mod 0        2026-07-01   +$2,210
+SPE7L026F5242  mod P00001   2026-08-19   -$2,210
+SPE7M126F3830  mod 0        2026-06-04  +$24,750
+SPE7M126F3830  mod P00001   2026-08-19  -$24,750
+```
+
+**12 of the 14 Jaynoon orders carry a full reversal, and every reversal is dated
+2026-08-19.** DLA placed the orders starting the day after it debarred the firm,
+and 92 days later unwound almost all of them in one afternoon. Only $5,650 stayed.
+
+The same check on modifications found ATI Government Solutions' largest
+"new money" row — $1,911,368.90 on `1605TB24C0001` mod P00005 — repeating the
+base award's figure to the cent. That is an FPDS re-report, not a second payment,
+and $1.9M came out of the total.
+
+Three verdicts are now carried per row, and only the first is a payment to an
+excluded firm:
+
+```
+MONEY_STAYED                    30 orders   $200,848
+REVERSED_IN_FULL                20 orders   $142,334
+CONTRACT_NET_ZERO_OR_NEGATIVE    5 orders   $111,772
+```
+
+The reversals are not a correction that weakens the finding. They are a second
+finding: **the orders were really placed, the agency really did catch itself, and
+it took up to 92 days.** A dataset that only showed the placement would have
+missed the enforcement, and a dataset that only showed the net would have missed
+the placement.
+
+**The general rule: if a number can be undone by a later row, pull the whole
+history before reporting the first one.**
+
 ---
 
 ## Controls that are built into the tool, not applied afterwards
