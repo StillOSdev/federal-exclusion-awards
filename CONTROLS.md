@@ -1,8 +1,9 @@
 # Controls
 
-Four controls sit between the raw join and the numbers in the README. Each one
-changed a number, and two of them killed a headline that would have been wrong
-and publishable.
+Five controls sit between the raw join and the numbers in the README. Every one
+changed a number, and three of them changed it by more than fivefold. Control 5
+was added after hand-verifying two named cases and finding both of them wrong in
+the direction of the more alarming story.
 
 ## 1. EPA exclusions are facility-scoped, not entity-wide
 
@@ -35,9 +36,9 @@ termination for convenience of the government, and a base contract closeout.
 That is the government *unwinding* the contract. Counted as "activity after
 exclusion" it would have read as a violation. It is the control working.
 
-Of the 1,002 modifications, only 20 non-EPA ones actually add money. Those 20 are
-reported with their own figure ($10,429,397) and never merged into the
-new-order total.
+Of the 1,002 modifications, only 20 non-EPA ones add money, and control 5 then
+removes two of those. The surviving 18 are reported with their own figure
+($8,489,632) and never merged into the new-order total.
 
 Note on what a "new order" is: all 55 are delivery orders, purchase orders or BPA
 calls, not new definitive contracts. Under FAR 9.405-1 an agency may not place
