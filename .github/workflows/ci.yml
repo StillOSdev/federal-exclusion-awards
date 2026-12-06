@@ -1,0 +1,23 @@
+name: ci
+
+# The verifier is the point of this repo: it re-asserts every number in the
+# README against the shipped dataset. If a claim and the data ever disagree,
+# this build goes red before a reader finds out.
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: '23 10 * * 1'   # weekly, so a silently stale dataset still fails
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: unit tests on the parsing and windowing logic
+        run: npm test
+      - name: every README number re-derived from the shipped data
+        run: npm run verify

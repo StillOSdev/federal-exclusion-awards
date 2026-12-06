@@ -228,3 +228,6 @@ async function main() {
 }
 
 if (require.main === module) main();
+
+// exported so the test suite can exercise the pure logic without a network
+module.exports = { tag, attr, allEntries, parseEntry, inWindow, CONTROL_UEI };
