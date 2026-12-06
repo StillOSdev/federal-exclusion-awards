@@ -120,6 +120,55 @@ history before reporting the first one.**
 
 ---
 
+## 6. The OFAC class was swept separately, and its one hit is UNCONFIRMED
+
+**What it changed: it kept a sensational single row out of the dataset.**
+
+The shipped set covers the Firm and Vessel classifications, which are the only
+ones that fit SAM's 10,000-row page window. SAM's **Special Entity
+Designation** class holds 25,548 records, was over the cap, and was recorded by
+nobody. Those records do carry a `ueiSam`, so they are joinable exactly like a
+debarred firm. They were pulled complete on 2026-12-06 by title-token slicing
+with the union asserted against SAM's own stated total: 25,548 of 25,548,
+25,544 with a UEI, 21,655 distinct entities, 21,227 carrying an activation date
+and therefore windowable.
+
+All 21,227 were swept against FPDS with `INCLUDE_OFAC=1`. Zero errors, zero
+truncated UEIs, so this is a complete slice and not a floor.
+
+    UEIs swept                 21,227
+    FPDS contract actions       1
+    entities with any action    1
+    confirmed                   0
+
+**The single action: UEI `MA65JMMALKU5`, carried in SAM as FINANCIERA CIMEX
+S.A, OFAC Prohibition/Restriction active since 2020-12-21.** Purchase order
+`19CU0422P0198`, Department of State, $16,250 signed 2022-05-06, described as
+FUEL CARDS CHARGING under PSC M1NA. The identifier matches exactly, the
+exclusion was live on the signing date, and the PIID has one row in its whole
+history, so nothing was deobligated later.
+
+**It is reported as UNCONFIRMED and excluded from the dataset, for three
+reasons, and the third is the one that matters most.**
+
+1. **FPDS publishes no vendor name on this row.** The award title reads
+   "awarded to  for the amount of $16,250" with the name blank, so the name
+   control that governs every other row in this work cannot be applied at all.
+   The same office's other awards all carry real vendor names.
+2. **The award's own country code is AFG, Afghanistan.** The designated entity
+   is Cuban. Every other sampled award from that contracting office reads USA.
+   One of the two records is wrong and this work cannot say which.
+3. **A US agency buying a local service at a post is not an OFAC violation.**
+   OFAC sanctions bind US persons; official US government activity is not
+   situated the same way, and operations at a post can be authorized outright.
+   Reading this row as wrongdoing would be an accusation the evidence does not
+   support.
+
+**The honest result of the OFAC sweep is zero confirmed awards in 21,227
+entities, with one identifier-only match published as an open question.**
+
+---
+
 ## Controls that are built into the tool, not applied afterwards
 
 **Positive control before any measurement.** `debarred_award_join.cjs` queries a
