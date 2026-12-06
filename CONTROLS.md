@@ -1,0 +1,98 @@
+# Controls
+
+Four controls sit between the raw join and the numbers in the README. Each one
+changed a number, and two of them killed a headline that would have been wrong
+and publishable.
+
+## 1. EPA exclusions are facility-scoped, not entity-wide
+
+**What it changed: 148 new orders down to 55, and $1,989,668 down to $454,954.**
+
+EPA's listing under Clean Air Act s306 and Clean Water Act s508 bars federal
+contracts for work performed **at a named violating facility**. It does not bar
+the entity from federal contracting. SAM.gov records it with the same
+`exclusionType: Prohibition/Restriction` and the same `isActive: true` as a real
+debarment, so the two are indistinguishable without knowing the statute.
+
+The tell that caught it: the largest holder of in-window awards was
+**TARGET CORPORATION** — a company nobody has debarred. 93 of 148 raw hits were
+EPA rows.
+
+Carried in the data as `epa_facility_listing`, excluded from every headline.
+
+## 2. A new award and a modification are different acts
+
+**What it changed: 1,002 modifications are reported separately and never summed
+with the 55 new orders.**
+
+A modification to a contract signed *before* the exclusion is not the same act as
+placing a new order with an excluded firm. Summing them inflates the count by
+roughly twenty to one.
+
+The split also exposed the opposite of a finding. TSA-excluded
+**Shore T3W Solutions JV LLC** had exactly two in-window actions: a complete
+termination for convenience of the government, and a base contract closeout.
+That is the government *unwinding* the contract. Counted as "activity after
+exclusion" it would have read as a violation. It is the control working.
+
+Of the 1,002 modifications, only 20 non-EPA ones actually add money. Those 20 are
+reported with their own figure ($10,429,397) and never merged into the
+new-order total.
+
+Note on what a "new order" is: all 55 are delivery orders, purchase orders or BPA
+calls, not new definitive contracts. Under FAR 9.405-1 an agency may not place
+new orders against an existing contract with a debarred contractor absent a
+compelling-reason determination, so these remain the relevant act — but the
+distinction is stated rather than hidden.
+
+## 3. The FPDS feed repeats transactions across pages
+
+**What it changed: 1,201 duplicate rows dropped, about 2.4% of everything read.**
+
+A federal contract action is identified by PIID + modification number +
+transaction number. The ATOM feed returns the same triple on more than one page.
+Counting rows instead of actions inflates every total.
+
+Deduplication key: `PIID | modNumber | transactionNumber | signedDate`.
+
+## 4. `excludingAgency` is null on a real slice of records
+
+**What it changed: the "same agency excluded it and bought from it" count went
+from 5 firms to 8.**
+
+Some exclusion records carry `excludingAgency: null` while still naming the
+agency in `excludingAgencyDesc` and `organizationHierarchy`. Reading only the
+short code silently dropped three DLA-excluded firms — including Bella Mia Donna
+LLC and Defense Technologies Manufacturing LLC, both bought from by DLA — out of
+the sharpest cut in the dataset.
+
+An undercount from a null field reads exactly like a smaller problem.
+
+---
+
+## Controls that are built into the tool, not applied afterwards
+
+**Positive control before any measurement.** `debarred_award_join.cjs` queries a
+UEI that certainly has federal awards and exits 2 if the query shape stops
+returning them. Without this, a field rename upstream turns the whole run into a
+confident zero.
+
+**Floor, never a total.** Any failed page, any UEI that hits the read ceiling, and
+any exclusion class that exceeds the API's pagination cap sets `is_floor: true`.
+`verify.cjs` fails if that flag is ever absent. A truncated read must never be
+presentable as a complete one.
+
+**No input, not an empty answer.** An unreadable or empty exclusion file exits
+non-zero rather than reporting zero hits. A failed data load degrading into a
+clean zero is the single most dangerous failure mode in this kind of work,
+because the output looks identical to a real negative result.
+
+## A control that killed an earlier version of this work entirely
+
+An earlier pass at the same question joined two **person** registries on name.
+Base-rate control: rebuild the names by recombining real first and last names at
+random, then re-run the join. The real join matched 5.3%. The random join matched
+5.6%. The apparent signal was entirely a name-collision floor, so that version
+was discarded and this one was built identifier-exact.
+
+Any join on names needs that control run before the result is believed.

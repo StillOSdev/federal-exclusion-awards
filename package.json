@@ -1,0 +1,13 @@
+{
+  "name": "federal-exclusion-awards",
+  "version": "1.0.0",
+  "description": "Identifier-exact join of the SAM.gov federal exclusion list against FPDS-NG contract actions: which excluded firms still got paid, and by whom",
+  "license": "MIT",
+  "private": true,
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "pull": "CLASSES=Firm,Vessel node src/sam_exclusions_pull.cjs",
+    "join": "EXCLUSIONS=./data/exclusions-firm-vessel.json OUTNAME=awards-after-exclusion.json node src/debarred_award_join.cjs",
+    "verify": "node src/verify.cjs"
+  }
+}
