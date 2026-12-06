@@ -30,7 +30,11 @@ const IN = process.env.EXCLUSIONS || path.join(ROOT, 'data/exclusions-firm-vesse
 const OUTDIR = path.join(ROOT, 'data');
 const FEED = 'https://www.fpds.gov/ezsearch/FEEDS/ATOM?FEEDNAME=PUBLIC';
 const PAGE = 10; // ATOM page size is fixed at 10
-const MAX_PAGES = 30;
+// A UEI that fills all MAX_PAGES is reported truncated, which makes the whole
+// run a floor. 97 of 8,382 did at 30 pages, so the ceiling is raisable rather
+// than inherent - it is an env knob so the floor can be closed by re-running
+// the named offenders instead of re-pulling everything.
+const MAX_PAGES = Number(process.env.MAX_PAGES || 30);
 const CONCURRENCY = 4;
 
 function tag(xml, name) {
@@ -155,6 +159,7 @@ async function main() {
   const hits = [];
   const errors = [];
   let scanned = 0, actions = 0, truncated = 0, dupesDropped = 0;
+  const truncatedUeis = [];
 
   let i = 0;
   async function worker() {
@@ -165,7 +170,10 @@ async function main() {
         scanned++;
         actions += rows.length;
         dupesDropped += dp;
-        if (tr) truncated++;
+        // NAME THE OFFENDERS. A bare count of 97 truncated UEIs cannot be
+        // re-run; it can only be re-pulled in full. The list is what makes
+        // the floor closable.
+        if (tr) { truncated++; truncatedUeis.push(rec.ueiSam); }
         for (const a of rows) {
           if (!inWindow(a.signed_date, rec.activationDate, rec.terminationDate)) continue;
           hits.push({
@@ -204,6 +212,8 @@ async function main() {
     fpds_actions_read: actions,
     duplicate_transactions_dropped: dupesDropped,
     uei_with_paging_truncated: truncated,
+    max_pages_per_uei: MAX_PAGES,
+    uei_truncated_list: truncatedUeis,
     errors: errors.length,
     is_floor: errors.length > 0 || truncated > 0,
     entities_with_action_in_window: new Set(hits.map((h) => h.uei)).size,
