@@ -1,13 +1,14 @@
 # Controls
 
-Five controls sit between the raw join and the numbers in the README. Every one
-changed a number, and three of them changed it by more than fivefold. Control 5
+Seven controls sit between the raw join and the numbers in the README. Every one
+changed a number, and four of them changed it by more than fivefold. Control 5
 was added after hand-verifying two named cases and finding both of them wrong in
-the direction of the more alarming story.
+the direction of the more alarming story. Control 7 doubled the headline in the
+other direction, by proving the read ceiling had been hiding the largest firms.
 
 ## 1. EPA exclusions are facility-scoped, not entity-wide
 
-**What it changed: 148 new orders down to 55, and $1,989,668 down to $454,954.**
+**What it changed: 175 new orders down to 82, and $2,293,591 down to $758,877.**
 
 EPA's listing under Clean Air Act s306 and Clean Water Act s508 bars federal
 contracts for work performed **at a named violating facility**. It does not bar
@@ -16,15 +17,15 @@ the entity from federal contracting. SAM.gov records it with the same
 debarment, so the two are indistinguishable without knowing the statute.
 
 The tell that caught it: the largest holder of in-window awards was
-**TARGET CORPORATION** — a company nobody has debarred. 93 of 148 raw hits were
+**TARGET CORPORATION** — a company nobody has debarred. 93 of 175 raw hits were
 EPA rows.
 
 Carried in the data as `epa_facility_listing`, excluded from every headline.
 
 ## 2. A new award and a modification are different acts
 
-**What it changed: 1,002 modifications are reported separately and never summed
-with the 55 new orders.**
+**What it changed: 2,061 modifications are reported separately and never summed
+with the 82 new orders.**
 
 A modification to a contract signed *before* the exclusion is not the same act as
 placing a new order with an excluded firm. Summing them inflates the count by
@@ -36,11 +37,11 @@ termination for convenience of the government, and a base contract closeout.
 That is the government *unwinding* the contract. Counted as "activity after
 exclusion" it would have read as a violation. It is the control working.
 
-Of the 1,002 modifications, only 20 non-EPA ones add money, and control 5 then
-removes two of those. The surviving 18 are reported with their own figure
-($8,489,632) and never merged into the new-order total.
+Of the 2,061 modifications, only 44 non-EPA ones add money, and control 5 then
+removes 11 of those. The surviving 33 are reported with their own figure
+($11,488,601 of $13,653,860 gross) and never merged into the new-order total.
 
-Note on what a "new order" is: all 55 are delivery orders, purchase orders or BPA
+Note on what a "new order" is: all 82 are delivery orders, purchase orders or BPA
 calls, not new definitive contracts. Under FAR 9.405-1 an agency may not place
 new orders against an existing contract with a debarred contractor absent a
 compelling-reason determination, so these remain the relevant act — but the
@@ -48,7 +49,7 @@ distinction is stated rather than hidden.
 
 ## 3. The FPDS feed repeats transactions across pages
 
-**What it changed: 1,201 duplicate rows dropped, about 2.4% of everything read.**
+**What it changed: 5,505 duplicate rows dropped, about 4.0% of everything read.**
 
 A federal contract action is identified by PIID + modification number +
 transaction number. The ATOM feed returns the same triple on more than one page.
@@ -58,21 +59,28 @@ Deduplication key: `PIID | modNumber | transactionNumber | signedDate`.
 
 ## 4. `excludingAgency` is null on a real slice of records
 
-**What it changed: the "same agency excluded it and bought from it" count went
-from 5 firms to 8.**
+**What it changed: the "same agency excluded it and bought from it" cut is 24
+orders across 6 firms on the human name, and 0 on the short code.**
 
 Some exclusion records carry `excludingAgency: null` while still naming the
-agency in `excludingAgencyDesc` and `organizationHierarchy`. Reading only the
-short code silently dropped three DLA-excluded firms — including Bella Mia Donna
-LLC and Defense Technologies Manufacturing LLC, both bought from by DLA — out of
-the sharpest cut in the dataset.
+agency in `excludingAgencyDesc` and `organizationHierarchy` — 7 of the 47
+headline rows carry a null code. Worse, the short code and the buyer's name are
+written in different vocabularies: SAM says `DLA`, FPDS says
+`DEFENSE LOGISTICS AGENCY`. Matching on the code alone therefore matches
+**nothing at all**, and would have reported the sharpest cut in this dataset as
+zero.
 
-An undercount from a null field reads exactly like a smaller problem.
+The match is on `excludingAgencyDesc` against `buying_agency`, case- and
+space-insensitive. A null name can never match, so this cut still
+**undercounts** — the safe direction.
+
+**A zero out of a field-name mismatch is indistinguishable from a real zero.
+That is the same defect class as control 7, arriving through a different door.**
 
 ## 5. An order that gets deobligated is the agency catching itself
 
-**What it changed: 55 orders / $454,954 down to 30 orders / $200,848, and
-$10,429,397 of modification money down to $8,489,632.**
+**What it changed: 82 orders / $758,877 down to 47 orders / $409,138, and
+$13,653,860 of modification money down to $11,488,601.**
 
 This control did not exist in the first version of this repo. It was added after
 hand-verifying the two named cases the README leads with, **and both of them were
@@ -91,9 +99,10 @@ SPE7M126F3830  mod 0        2026-06-04  +$24,750
 SPE7M126F3830  mod P00001   2026-08-19  -$24,750
 ```
 
-**12 of the 14 Jaynoon orders carry a full reversal, and every reversal is dated
+**16 of the 19 Jaynoon orders carry a full reversal, and every reversal is dated
 2026-08-19.** DLA placed the orders starting the day after it debarred the firm,
-and 92 days later unwound almost all of them in one afternoon. Only $5,650 stayed.
+and 92 days later unwound almost all of them in one afternoon. Only 3 orders and
+$19,600 stayed.
 
 The same check on modifications found ATI Government Solutions' largest
 "new money" row — $1,911,368.90 on `1605TB24C0001` mod P00005 — repeating the
@@ -104,9 +113,9 @@ Three verdicts are now carried per row, and only the first is a payment to an
 excluded firm:
 
 ```
-MONEY_STAYED                    30 orders   $200,848
-REVERSED_IN_FULL                20 orders   $142,334
-CONTRACT_NET_ZERO_OR_NEGATIVE    5 orders   $111,772
+MONEY_STAYED                    47 orders   $409,138
+REVERSED_IN_FULL                29 orders   $237,473
+CONTRACT_NET_ZERO_OR_NEGATIVE    6 orders   $112,267
 ```
 
 The reversals are not a correction that weakens the finding. They are a second
@@ -166,6 +175,45 @@ reasons, and the third is the one that matters most.**
 
 **The honest result of the OFAC sweep is zero confirmed awards in 21,227
 entities, with one identifier-only match published as an open question.**
+
+---
+
+## 7. A per-firm read ceiling censors the largest holders first
+
+**What it changed: $200,848 to $409,138 on new orders, and $8,489,632 to
+$11,488,601 on modifications. The headline roughly doubled on both sides.**
+
+The join reads a firm's FPDS history page by page and stops at `MAX_PAGES`. At
+the original 30 pages that is **300 contract actions per firm**, and **97 of
+6,944 firms filled it** — every page after the 300th was simply never read.
+
+That is not a random 1.4% sample loss. **A firm pages out precisely because it
+has a lot of federal business**, so the truncation lands on exactly the firms
+with the most money moving. The censoring is correlated with the quantity being
+measured, which is the worst shape a sampling defect can have.
+
+Re-running at `MAX_PAGES=300` — 3,000 actions per firm:
+
+```
+firms still paging out      97  ->  13
+FPDS actions read       48,635  ->  132,859
+new orders, money stayed    30  ->  47   ($200,848 -> $409,138)
+mods, money stayed          18  ->  33   ($8,489,632 -> $11,488,601)
+```
+
+The single clearest case: **NOVA DATACOM LLC** (UEI `NFN5E1XTXHM4`), excluded by
+the Small Business Administration on 2011-11-02 with no end date, holds
+**$5,562,660** of money-adding modifications from two Defense agencies. It is now
+the largest holder in the dataset. At 30 pages it was present but its
+modifications were past the ceiling, so the first version of this work reported
+a different firm as the largest and was wrong about it.
+
+**13 firms still page out, so every figure here remains a floor.** The join names
+them in `uei_truncated_list` rather than reporting a bare count, so the remaining
+gap is closable by re-reading 13 firms instead of re-pulling 6,944.
+
+**The law: a read limit is a measurement instrument, and a limit correlated with
+the thing being measured is a biased one. Report what hit the limit, by name.**
 
 ---
 

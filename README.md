@@ -1,13 +1,13 @@
 # Paid while debarred
 
-**12 firms the US government had actively excluded from federal contracting kept
-$200,848 of new federal orders. Nine more took $8,489,632 of new money added to
+**15 firms the US government had actively excluded from federal contracting kept
+$409,138 of new federal orders. 15 more took $11,488,601 of new money added to
 contracts they already held.**
 
 The Defense Logistics Agency debarred Jaynoon Logistics, LLC effective
 2026-05-19, through 2029-05-19. DLA placed a new order with it on **2026-05-20,
-the next day**, and 13 more after that. **Then, 92 days later, DLA reversed 12 of
-the 14 in a single afternoon** — 2026-08-19, one deobligating modification per
+the next day**, and 18 more after that. **Then, 92 days later, DLA reversed 16 of
+the 19 in a single afternoon** — 2026-08-19, one deobligating modification per
 order.
 
 That reversal is the most interesting thing in this dataset, and an earlier
@@ -37,51 +37,64 @@ Nobody joins them. This does, on the identifier, with no name matching.
 ## The finding
 
 Scope: 6,944 **actively excluded** firms and vessels carrying a UEI and an
-activation date. 48,635 FPDS contract actions read. 0 fetch errors.
+activation date. 132,859 FPDS contract actions read. 0 fetch errors.
 
 **Orders placed, before asking whether the money stayed:**
 
 | | orders | firms | dollars |
 |---|---|---|---|
-| new orders placed while actively excluded | 55 | 17 | $454,954 |
+| new orders placed while actively excluded | 82 | 22 | $758,877 |
 
 **After the reversal control — the money is traced to the end of the contract:**
 
 | | orders | firms | dollars |
 |---|---|---|---|
-| reversed in full by a later deobligation | 20 | | $142,334 |
-| on a contract that nets zero or negative | 5 | | $111,772 |
-| **money stayed** | **30** | **12** | **$200,848** |
+| reversed in full by a later deobligation | 29 | | $237,473 |
+| on a contract that nets zero or negative | 6 | | $112,267 |
+| **money stayed** | **47** | **15** | **$409,138** |
 
-Of the 30 that stayed: **15 orders, $46,616, were placed by the very agency that
-excluded the firm**, and 23 orders, $161,102, landed more than 30 days after the
+Of the 47 that stayed: **24 orders, $83,368, were placed by the very agency that
+excluded the firm**, and 36 orders, $347,573, landed more than 30 days after the
 exclusion took effect — past any plausible data-entry lag.
 
-**Modifications, controlled the same way:** 18 modifications added $8,489,632 of
-new money to 9 excluded firms' existing contracts. The largest holder is
-**ATI Government Solutions** (UEI `C1ZLDAS18FJ3`), excluded by SBA 2025-10-21 to
-2027-04-21, with $4,993,726 added across the IRS, the Department of Energy, the
-Navy and USDA. One $4.6M IRS row is a contract-termination settlement rather than
-new work, and is flagged in the data as such. A further $1,911,369 was **dropped**
-from that total because the modification repeats the base award's exact figure —
-an FPDS re-report, not a second payment.
+**Modifications, controlled the same way:** 33 modifications added $11,488,601 of
+new money to 15 excluded firms' existing contracts. The largest holder is
+**NOVA DATACOM LLC** (UEI `NFN5E1XTXHM4`), excluded by the Small Business
+Administration on 2011-11-02 with **no end date**, carrying $5,562,660 added by
+the Defense Counterintelligence and Security Agency and the Defense Contract
+Management Agency. Second is **ATI Government Solutions** (UEI `C1ZLDAS18FJ3`),
+excluded by SBA 2025-10-21 to 2027-04-21, with $4,908,725 across the IRS, the
+Department of Energy, the Navy and USDA. One $4.6M IRS row is a
+contract-termination settlement rather than new work, and is flagged in the data
+as such. A further $1,919,347 was **dropped** from that total because the
+modification repeats the base award's exact figure — an FPDS re-report, not a
+second payment.
+
+**NOVA DATACOM was invisible to the first version of this dataset**, which read
+at most 300 contract actions per firm. The firms with the most federal business
+are exactly the firms that page out, so the read ceiling was censoring the
+largest holders specifically. See [CONTROLS.md control 7](CONTROLS.md).
 
 ## The controls
 
-Five of them, and **three changed the headline by more than fivefold**:
+Six of them, and **four changed the headline by more than fivefold**:
 
-1. **EPA listings are facility-scoped.** 93 of 148 raw hits and $1.53M were EPA
+1. **EPA listings are facility-scoped.** 93 of 175 raw hits and $1.53M were EPA
    Clean Air / Clean Water Act listings, which bar work at a named facility, not
    the entity. The largest holder of those was **TARGET CORPORATION**. Held out.
-2. **A new order and a modification are different acts.** 1,002 modifications are
-   reported separately and never summed with the 55 orders.
-3. **The feed repeats transactions across pages.** 1,201 duplicates dropped.
+2. **A new order and a modification are different acts.** 2,061 modifications are
+   reported separately and never summed with the 82 orders.
+3. **The feed repeats transactions across pages.** 5,505 duplicates dropped.
 4. **`excludingAgency` is null on a real slice of records.** Using only the short
-   code undercounted the same-agency cut from 8 firms to 5.
-5. **An order that gets deobligated is the agency catching itself.** 20 of 55
-   orders, $142,334, were reversed in full. This control was added after
+   code matches nothing at all — SAM says DLA, FPDS says DEFENSE LOGISTICS AGENCY.
+5. **An order that gets deobligated is the agency catching itself.** 29 of 82
+   orders, $237,473, were reversed in full. This control was added after
    hand-verifying two named cases and finding both of them wrong in the
    direction of the more alarming story.
+6. **A read ceiling censors the biggest firms first.** Raising the per-firm page
+   limit from 30 pages to 300 cut the number of firms still paging out from 97 to
+   13, nearly tripled the actions read, and surfaced a $5.5M holder the first
+   version could not see. Every number here is still a **floor**.
 
 Full detail, including the version of this work that was deleted:
 [CONTROLS.md](CONTROLS.md).
@@ -121,7 +134,9 @@ So the universe of excluded **firms** — the only class that holds prime contra
 
 ## Reproduce it
 
-No API keys. No credentials. Three commands, about eight minutes.
+No API keys. No credentials. Four commands. The join reads up to 3,000 contract
+actions per firm and takes about 40 minutes; set MAX_PAGES lower for a faster,
+shallower run.
 
 ```
 npm run pull       # SAM.gov exclusions -> data/exclusions-firm-vessel.json
@@ -139,16 +154,21 @@ therefore never be a silent instrument failure.
 
 - **FPDS carries contracts only.** Grants, loans and other federal assistance are
   not in it. None of these figures bound federal money, only contract actions.
-- **It is a floor, not a total.** Individual (133,898) and Special Entity
-  Designation (25,548) exclusions exceed the pagination cap and are unpulled, and
-  97 UEIs hit the 300-action read ceiling with later pages unread. The dataset
-  carries `is_floor: true` and the verifier fails if that is ever flipped.
+- **It is a floor, not a total.** 13 UEIs still fill all 300 pages, i.e. 3,000
+  contract actions, with later pages unread. Individual exclusions (133,898)
+  exceed the pagination cap and are unpulled. The dataset carries
+  `is_floor: true` and the verifier fails if that is ever flipped.
+- **Special Entity Designation is pulled complete and found nothing.** All 25,548
+  were recovered past the cap by token slicing, and the 21,227 carrying an
+  activation date were swept against FPDS: **one identifier match, zero
+  confirmed.** It is documented as an open question in
+  [CONTROLS.md control 6](CONTROLS.md), not counted here.
 - **SAM exposes no record-creation date**, so an exclusion entered after its own
-  effective date cannot be ruled out. That is why the 23 orders past 30 days are
-  reported separately from the 30 total.
+  effective date cannot be ruled out. That is why the 36 orders past 30 days are
+  reported separately from the 47 total.
 - **This is a records discrepancy, not an accusation.** Agency heads can authorize
   continued dealings with an excluded firm for compelling reasons (FAR 9.405-1),
-  and the 20 reversals show at least one agency enforcing the rule on itself,
+  and the 29 reversals show at least one agency enforcing the rule on itself,
   late. What the data shows is that the discrepancy exists and nobody is counting
   it.
 
@@ -157,7 +177,7 @@ therefore never be a silent instrument failure.
 ```
 src/sam_exclusions_pull.cjs        SAM.gov exclusions, sliced under the 10k cap
 src/debarred_award_join.cjs        FPDS ATOM join, positive control, dedupe, windowing
-src/debarred_reversal_control.cjs  full action history per PIID, reversal detection
+src/debarred_reversal_control.cjs  derived fields, full action history per PIID, reversal detection, CSV
 src/verify.cjs                     asserts every README claim against the data
 data/awards-after-exclusion.json   every hit, with each control as an explicit field
 data/new-orders-while-excluded.csv 148 orders, flat, with the control verdict per row

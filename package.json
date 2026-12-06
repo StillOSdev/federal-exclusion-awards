@@ -1,7 +1,7 @@
 {
   "name": "federal-exclusion-awards",
   "version": "1.0.0",
-  "description": "Identifier-exact join of the SAM.gov federal exclusion list against FPDS-NG: 12 excluded firms kept $200,848 of new federal orders, with the reversal control applied",
+  "description": "Identifier-exact join of the SAM.gov federal exclusion list against FPDS-NG: 15 excluded firms kept $409,138 of new federal orders, with the reversal control applied",
   "license": "MIT",
   "private": true,
   "engines": {
@@ -12,6 +12,7 @@
     "join": "EXCLUSIONS=./data/exclusions-firm-vessel.json OUTNAME=awards-after-exclusion.json node src/debarred_award_join.cjs",
     "verify": "node src/verify.cjs",
     "control": "node src/debarred_reversal_control.cjs",
-    "test": "node --test test/logic.test.cjs"
+    "test": "node --test test/logic.test.cjs && node src/debarred_reversal_control.cjs --self-test",
+    "selftest": "node src/debarred_reversal_control.cjs --self-test"
   }
 }
